@@ -1,0 +1,27 @@
+error[E0599]: no function or associated item named `new` found for struct `HashMap<_, _, rustc_hash::FxBuildHasher>` in the current scope
+   --> /Users/rnatarajan/.cargo/git/checkouts/zed-a70e2ad075855582/ea7c3a2/crates/project/src/direnv.rs:68:28
+    |
+68  |         return Ok(HashMap::new());
+    |                            ^^^ function or associated item not found in `HashMap<_, _, FxBuildHasher>`
+    |
+note: if you're trying to build a new `HashMap<_, _, rustc_hash::FxBuildHasher>` consider using one of the following associated functions:
+      HashMap::<K, V, S>::with_hasher
+      HashMap::<K, V, S>::with_capacity_and_hasher
+   --> /Users/rnatarajan/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/std/src/collections/hash/map.rs:312:5
+    |
+312 |     pub const fn with_hasher(hash_builder: S) -> HashMap<K, V, S> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+343 |     pub fn with_capacity_and_hasher(capacity: usize, hasher: S) -> HashMap<K, V, S> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the function or associated item was found for
+            - `HashMap<K, V>`
+help: there is a method `ne` with a similar name, but with different arguments
+   --> /Users/rnatarajan/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:262:5
+    |
+262 |     fn ne(&self, other: &Rhs) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `project` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
