@@ -8,6 +8,7 @@ editor = { git = "https://github.com/zed-industries/zed" }
 client = { git = "https://github.com/zed-industries/zed" }
 clock = { git = "https://github.com/zed-industries/zed" }
 db = { git = "https://github.com/zed-industries/zed" }
+fs = { git = "https://github.com/zed-industries/zed" }
 gpui = { git = "https://github.com/zed-industries/zed" }
 language = { git = "https://github.com/zed-industries/zed", features = [
     "test-support",

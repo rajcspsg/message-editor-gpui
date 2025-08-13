@@ -11,17 +11,12 @@ pub struct ThreadId(Arc<str>);
 
 pub struct Thread {
     id: ThreadId,
-    project: Entity<Project>,
 }
 
 impl Thread {
-    pub fn new(id: &str, project: Entity<Project>) -> Thread {
+    pub fn new(id: &str) -> Thread {
         let id = ThreadId(Arc::from(id));
-        Thread { id, project }
+        Thread { id }
     }
     pub fn set_configured_model(&mut self, cx: &mut Context<Self>) {}
-
-    pub fn project(&self) -> &Entity<Project> {
-        &self.project
-    }
 }

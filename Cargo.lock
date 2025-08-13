@@ -5008,6 +5008,7 @@ dependencies = [
  "db",
  "dialoguer",
  "editor",
+ "fs",
  "futures",
  "gpui",
  "gpui_tokio",

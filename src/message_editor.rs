@@ -4,7 +4,6 @@ use editor::*;
 use futures::future::Shared;
 use gpui::*;
 use language::*;
-use project::*;
 use settings::*;
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,7 +11,7 @@ use theme::ThemeSettings;
 //use tool_compatibility::{IncompatibleToolsState, IncompatibleToolsTooltip};
 use ui::*;
 use ui::{
-    Callout, Disclosure, Divider, DividerColor, KeyBinding, PopoverMenuHandle, Tooltip, prelude::*,
+    prelude::*, Callout, Disclosure, Divider, DividerColor, KeyBinding, PopoverMenuHandle, Tooltip,
 };
 use ui_macros::RegisterComponent;
 use workspace::*;
@@ -20,14 +19,8 @@ use workspace::*;
 pub const MIN_EDITOR_LINES: usize = 4;
 pub const MAX_EDITOR_LINES: usize = 8;
 
-actions!(agent, [ExpandMessageEditor]);
-
-//#[derive(RegisterComponent)]
 pub struct MessageEditor {
-    thread: Entity<Thread>,
     editor: Entity<Editor>,
-    workspace: WeakEntity<Workspace>,
-    project: Entity<Project>,
     load_context_task: Option<Shared<Task<()>>>,
     edits_expanded: bool,
     editor_is_expanded: bool,
@@ -37,7 +30,6 @@ pub struct MessageEditor {
 }
 
 pub fn create_editor(
-    workspace: WeakEntity<Workspace>,
     min_lines: usize,
     max_lines: Option<usize>,
     window: &mut Window,
@@ -74,33 +66,18 @@ pub fn create_editor(
 }
 
 impl MessageEditor {
-    pub fn new(
-        fs: Arc<dyn Fs>,
-        workspace: WeakEntity<Workspace>,
-        thread: Entity<Thread>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        let editor = create_editor(
-            workspace.clone(),
-            MIN_EDITOR_LINES,
-            Some(MAX_EDITOR_LINES),
-            window,
-            cx,
-        );
+    pub fn new(thread: Entity<Thread>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let editor = create_editor(MIN_EDITOR_LINES, Some(MAX_EDITOR_LINES), window, cx);
 
         let subscriptions = vec![cx.subscribe(&editor, |this, _, event, cx| match event {
             EditorEvent::BufferEdited => this.handle_message_changed(cx),
             _ => {}
         })];
 
-        let project = thread.read(cx).project().clone();
+        //let project = thread.read(cx).project().clone();
 
         Self {
-            thread,
             editor: editor.clone(),
-            workspace,
-            project,
             load_context_task: None,
             edits_expanded: false,
             editor_is_expanded: false,
@@ -127,7 +104,7 @@ impl MessageEditor {
 
     pub fn expand_message_editor(
         &mut self,
-        _: &ExpandMessageEditor,
+        // _: &ExpandMessageEditor,
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -208,8 +185,6 @@ impl MessageEditor {
     }
 
     fn render_editor(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let thread = self.thread.read(cx);
-
         let editor_bg_color = cx.theme().colors().editor_background;
         let focus_handle = self.editor.focus_handle(cx);
 
@@ -239,7 +214,7 @@ impl MessageEditor {
                             IconButton::new("toggle-height", expand_icon)
                                 .icon_size(IconSize::XSmall)
                                 .icon_color(Color::Muted)
-                                .tooltip({
+                                /*.tooltip({
                                     let focus_handle = focus_handle.clone();
                                     move |window, cx| {
                                         let expand_label = if is_editor_expanded {
@@ -247,18 +222,17 @@ impl MessageEditor {
                                         } else {
                                             "Expand Message Editor".to_string()
                                         };
-
-                                        Tooltip::for_action_in(
-                                            expand_label,
-                                            &ExpandMessageEditor,
-                                            &focus_handle,
-                                            window,
-                                            cx,
-                                        )
+                                        //Tooltip::for_action_in(
+                                        //    expand_label,
+                                        //    &ExpandMessageEditor,
+                                        //    &focus_handle,
+                                        //    window,
+                                        //    cx,
+                                        //)
                                     }
-                                })
+                                }) */
                                 .on_click(cx.listener(|_, _, window, cx| {
-                                    window.dispatch_action(Box::new(ExpandMessageEditor), cx);
+                                    //   window.dispatch_action(Box::new(ExpandMessageEditor), cx);
                                 })),
                         )
                     }),
@@ -430,16 +404,7 @@ impl Focusable for MessageEditor {
 
 impl Render for MessageEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let thread = self.thread.read(cx);
-
         let line_height = TextSize::Small.rems(cx).to_pixels(window.rem_size()) * 1.5;
-
-        let is_signed_out = self
-            .workspace
-            .read_with(cx, |workspace, _| {
-                workspace.client().status().borrow().is_signed_out()
-            })
-            .unwrap_or(true);
 
         v_flex()
             .size_full()
