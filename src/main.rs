@@ -1,10 +1,50 @@
-use gpui::{
-    div, prelude::*, px, rgb, size, App, Application, Bounds, Context, SharedString, Window,
-    WindowBounds, WindowOptions,
-};
+use editor::{Editor, MultiBuffer};
+use gpui::*;
+use language::Buffer;
+
+fn main() {
+    Application::new().run(|cx| {
+        settings::init(cx);
+        theme::init(theme::LoadThemes::JustBase, cx);
+        language::init(cx);
+        project::Project::init_settings(cx);
+        workspace::init_settings(cx);
+        editor::init(cx);
+
+        cx.open_window(WindowOptions::default(), |window, cx| {
+            cx.new(|cx| MessageEditorApp::new(window, cx))
+        })
+        .unwrap();
+
+        cx.activate(true);
+    });
+}
 
 struct MessageEditorApp {
-    text: SharedString,
+    editor: Entity<editor::Editor>,
+}
+
+impl MessageEditorApp {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let buffer = cx.new(|cx| Buffer::local("Type your message here...", cx));
+        let multibuffer = cx.new(|cx| MultiBuffer::singleton(buffer, cx));
+
+        let editor = cx.new(|cx| {
+            Editor::new(
+                editor::EditorMode::Full {
+                    scale_ui_elements_with_buffer_font_size: false,
+                    show_active_line_background: true,
+                    sized_by_content: false,
+                },
+                multibuffer,
+                None,
+                window,
+                cx,
+            )
+        });
+
+        Self { editor }
+    }
 }
 
 impl Render for MessageEditorApp {
@@ -12,91 +52,24 @@ impl Render for MessageEditorApp {
         div()
             .flex()
             .flex_col()
-            .gap_4()
-            .p_4()
-            .bg(rgb(0x2d2d2d))
             .size_full()
+            .bg(rgb(0x2d2d2d))
+            .p_4()
             .child(
                 div()
                     .text_xl()
                     .text_color(rgb(0xffffff))
+                    .mb_4()
                     .child("Message Editor"),
             )
             .child(
                 div()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .bg(rgb(0x3d3d3d))
-                    .p_4()
-                    .rounded_md()
+                    .flex_1()
+                    .bg(rgb(0x1e1e1e))
                     .border_1()
-                    .border_color(rgb(0x4d4d4d))
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(rgb(0xcccccc))
-                            .child("Your message:"),
-                    )
-                    .child(
-                        div()
-                            .min_h_32()
-                            .bg(rgb(0x1e1e1e))
-                            .p_3()
-                            .rounded_sm()
-                            .border_1()
-                            .border_color(rgb(0x555555))
-                            .text_color(rgb(0xffffff))
-                            .child(&self.text),
-                    ),
-            )
-            .child(
-                div()
-                    .flex()
-                    .gap_2()
-                    .justify_end()
-                    .child(
-                        div()
-                            .px_4()
-                            .py_2()
-                            .bg(rgb(0x0066cc))
-                            .text_color(rgb(0xffffff))
-                            .rounded_md()
-                            .child("Send"),
-                    )
-                    .child(
-                        div()
-                            .px_4()
-                            .py_2()
-                            .bg(rgb(0x555555))
-                            .text_color(rgb(0xffffff))
-                            .rounded_md()
-                            .child("Cancel"),
-                    ),
+                    .border_color(rgb(0x555555))
+                    .rounded_md()
+                    .child(self.editor.clone()),
             )
     }
-}
-
-fn main() {
-    Application::new().run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(800.), px(600.0)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                title_bar: Some(gpui::TitleBarOptions {
-                    title: Some("Message Editor".into()),
-                    appears_transparent: false,
-                    traffic_light_position: None,
-                }),
-                ..Default::default()
-            },
-            |_, cx| {
-                cx.new(|_| MessageEditorApp {
-                    text: "Type your message here...".into(),
-                })
-            },
-        )
-        .unwrap();
-        cx.activate(true);
-    });
 }

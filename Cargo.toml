@@ -29,6 +29,7 @@ ui = { git = "https://github.com/zed-industries/zed" }
 ui_macros = { git = "https://github.com/zed-industries/zed" }
 workspace = { git = "https://github.com/zed-industries/zed" }
 zed_actions = { git = "https://github.com/zed-industries/zed" }
+gpui_tokio = { git = "https://github.com/zed-industries/zed" }
 clap = { version = "4.4", features = ["derive"] }
 dialoguer = { version = "0.11.0", features = ["fuzzy-select"] }
 indoc = "2"

@@ -5010,6 +5010,7 @@ dependencies = [
  "editor",
  "futures",
  "gpui",
+ "gpui_tokio",
  "http_client",
  "indoc",
  "language",
